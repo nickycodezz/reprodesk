@@ -13,6 +13,8 @@ export const reportsSchema: CollectionSchema = {
     { name: 'expected', storage: 'text', interpretation: 'plain' },
     { name: 'observed', storage: 'text', interpretation: 'plain' },
     { name: 'status', storage: 'text', interpretation: { kind: 'select', options: [...STATUSES] } },
+    { name: 'fileKey', storage: 'text', interpretation: 'plain' },
+    { name: 'fileName', storage: 'text', interpretation: 'plain' },
   ],
   permissions: {
     viewer: { read: false, create: false, update: false, delete: false },

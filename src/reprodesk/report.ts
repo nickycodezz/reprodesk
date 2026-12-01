@@ -13,6 +13,8 @@ export type ReportFields = {
 
 export type ReportData = ReportFields & {
   status: ReportStatus
+  fileKey?: string
+  fileName?: string
 }
 
 export type Report = { recordId: string; data: ReportData }

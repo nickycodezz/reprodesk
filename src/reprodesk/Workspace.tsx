@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ReportForm } from './ReportForm'
 import { STATUSES, reportSteps } from './report'
@@ -9,6 +10,7 @@ type Props = {
   reports: readonly Report[]
   queryStatus?: 'loading' | 'ready' | 'error'
   writable?: boolean
+  evidence?: (report: Report) => ReactNode
   onCreate: (fields: ReportFields) => Promise<string>
   onUpdate: (id: string, fields: Partial<ReportFields & { status: ReportStatus }>) => Promise<void>
 }
@@ -17,7 +19,7 @@ function Status({ status }: { status: ReportStatus }) {
   return <span className={`rd-status rd-status-${status.toLowerCase()}`}><i />{status}</span>
 }
 
-export function Workspace({ reports, queryStatus, writable = true, onCreate, onUpdate }: Props) {
+export function Workspace({ reports, queryStatus, writable = true, evidence, onCreate, onUpdate }: Props) {
   const sample = queryStatus === undefined
   const [selectedId, setSelectedId] = useState('')
   const [filter, setFilter] = useState<ReportStatus | 'All'>('All')
@@ -150,6 +152,7 @@ export function Workspace({ reports, queryStatus, writable = true, onCreate, onU
                           <section className="rd-expected"><h3>Expected behavior</h3><p>{selected.data.expected}</p></section>
                           <section className="rd-actual"><h3>Actual behavior</h3><p>{selected.data.observed}</p></section>
                         </div>
+                        {evidence?.(selected)}
                       </div>
                     </>
                   ) : (

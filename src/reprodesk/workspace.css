@@ -115,3 +115,10 @@
 @media (max-width: 430px) {
   .rd-comparison, .rd-form .rd-form-pair, .rd-form .rd-behavior-pair { grid-template-columns: 1fr; }
 }
+
+.rd-evidence { border-top: 1px solid var(--rd-line); padding-top: 15px; }
+.rd-evidence h3 { margin-bottom: 6px; }
+.rd-evidence p { color: var(--rd-muted); font-size: 13px; margin-bottom: 9px; }
+.rd-evidence img { display: block; max-width: 100%; max-height: 290px; margin: 0 0 9px; border: 1px solid var(--rd-line); border-radius: 8px; object-fit: contain; }
+.rd-file-control { display: inline-grid; gap: 7px; max-width: 100%; }
+.rd-file-control input { max-width: 100%; }
