@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ReportForm } from './ReportForm'
-import { STATUSES, reportSteps } from './report'
+import { STATUSES, reportSteps, toMarkdown } from './report'
 import type { Report, ReportFields, ReportStatus } from './report'
 import './workspace.css'
 
@@ -27,6 +27,7 @@ export function Workspace({ reports, queryStatus, writable = true, evidence, onC
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const [showMarkdown, setShowMarkdown] = useState(false)
   const visible = reports.filter(report => filter === 'All' || report.data.status === filter)
   const selected = visible.find(report => report.recordId === selectedId) ?? visible[0]
   const counts = Object.fromEntries(STATUSES.map(status => [status, reports.filter(report => report.data.status === status).length]))
@@ -34,6 +35,7 @@ export function Workspace({ reports, queryStatus, writable = true, evidence, onC
   function resetPanel() {
     setError('')
     setNotice('')
+    setShowMarkdown(false)
   }
 
   function startNew() {
@@ -73,6 +75,17 @@ export function Workspace({ reports, queryStatus, writable = true, evidence, onC
       setError('Could not update the status. Try again.')
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function copyMarkdown(report: Report) {
+    try {
+      await navigator.clipboard.writeText(toMarkdown(report.data))
+      setShowMarkdown(false)
+      setNotice('Markdown copied.')
+    } catch {
+      setShowMarkdown(true)
+      setNotice('Select and copy the Markdown below.')
     }
   }
 
@@ -141,8 +154,12 @@ export function Workspace({ reports, queryStatus, writable = true, evidence, onC
                         </label>
                         <div className="rd-actions">
                           <button type="button" className="rd-secondary" disabled={busy || !writable} onClick={() => { resetPanel(); setSelectedId(selected.recordId); setForm('edit') }}>Edit report</button>
+                          <button type="button" className="rd-primary" onClick={() => void copyMarkdown(selected)}>Copy Markdown</button>
                         </div>
                       </div>
+                      {showMarkdown && <label className="rd-markdown">Report Markdown
+                        <textarea readOnly rows={10} value={toMarkdown(selected.data)} onFocus={event => event.target.select()} />
+                      </label>}
                       <div className="rd-content">
                         <section>
                           <h3>Steps to reproduce</h3>

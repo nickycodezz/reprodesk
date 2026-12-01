@@ -40,6 +40,18 @@ export function buildReport(fields: ReportFields): ReportFields {
   }
 }
 
+export function toMarkdown(report: ReportData) {
+  const steps = reportSteps(report.steps).map((step, i) => `${i + 1}. ${step}`).join('\n')
+  return [
+    `# ${report.title}`,
+    `**Area** ${report.area}  \n**Environment** ${report.environment}  \n**Status** ${report.status}`,
+    `## Steps to reproduce\n\n${steps}`,
+    `## Expected behavior\n\n${report.expected}`,
+    `## Actual behavior\n\n${report.observed}`,
+    ...(report.fileKey && report.fileName ? [`## Evidence\n\nScreenshot: ${report.fileName}\n\nAttach the downloaded image when sharing this report.`] : []),
+  ].join('\n\n') + '\n'
+}
+
 export const SAMPLE_REPORTS: Report[] = [
   {
     recordId: 'sample-1',
