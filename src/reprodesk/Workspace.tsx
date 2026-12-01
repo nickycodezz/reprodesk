@@ -7,6 +7,8 @@ import './workspace.css'
 
 type Props = {
   reports: readonly Report[]
+  queryStatus?: 'loading' | 'ready' | 'error'
+  writable?: boolean
   onCreate: (fields: ReportFields) => Promise<string>
   onUpdate: (id: string, fields: Partial<ReportFields & { status: ReportStatus }>) => Promise<void>
 }
@@ -15,7 +17,8 @@ function Status({ status }: { status: ReportStatus }) {
   return <span className={`rd-status rd-status-${status.toLowerCase()}`}><i />{status}</span>
 }
 
-export function Workspace({ reports, onCreate, onUpdate }: Props) {
+export function Workspace({ reports, queryStatus, writable = true, onCreate, onUpdate }: Props) {
+  const sample = queryStatus === undefined
   const [selectedId, setSelectedId] = useState('')
   const [filter, setFilter] = useState<ReportStatus | 'All'>('All')
   const [form, setForm] = useState<'new' | 'edit' | null>(null)
@@ -72,21 +75,22 @@ export function Workspace({ reports, onCreate, onUpdate }: Props) {
   }
 
   return (
-    <div className="rd-app" data-testid="static-landing">
-      <header className="rd-topbar">
+    <div className="rd-app" data-testid={sample ? 'static-landing' : 'private-workspace'}>
+      {sample && <header className="rd-topbar">
         <div className="rd-topbar-inner">
           <Link className="rd-brand" to="/" aria-label="ReproDesk home"><span className="rd-mark" aria-hidden="true"><i /><i /><i /></span>ReproDesk</Link>
+          <Link className="rd-top-action" to="/workspace">Open my workspace</Link>
         </div>
-      </header>
-      <main className="rd-main">
+      </header>}
+      <div className="rd-main">
         <div className="rd-page-heading">
           <div>
-            <h1>Make bugs reproducible.</h1>
+            <h1>{sample ? 'Make bugs reproducible.' : 'My reports'}</h1>
             <p>Record the steps and compare what happened with what you expected.</p>
           </div>
-          <button type="button" className="rd-primary" disabled={busy || !!form} onClick={startNew}><span aria-hidden="true">＋</span> New report</button>
+          <button type="button" className="rd-primary" disabled={busy || !writable || !!form || (!sample && queryStatus !== 'ready')} onClick={startNew}><span aria-hidden="true">＋</span> New report</button>
         </div>
-        <p className="rd-demo"><strong>Sample workspace</strong><span>Try creating or editing a report. Changes reset when you refresh.</span></p>
+        {sample && <p className="rd-demo"><strong>Sample workspace</strong><span>Try creating or editing a report. Changes reset when you refresh.</span></p>}
         <div className="rd-desk">
           <aside className="rd-sidebar" aria-label="Report list">
             <div className="rd-sidebar-head">
@@ -108,15 +112,17 @@ export function Workspace({ reports, onCreate, onUpdate }: Props) {
                   <span className="rd-list-meta"><span>{report.data.area}</span><Status status={report.data.status} /></span>
                 </button>
               ))}
-              {!visible.length && <p className="rd-list-empty">{reports.length ? 'No reports match this filter.' : 'Saved reports will appear here.'}</p>}
+              {!visible.length && (sample || queryStatus === 'ready') && <p className="rd-list-empty">{reports.length ? 'No reports match this filter.' : 'Saved reports will appear here.'}</p>}
             </div>
           </aside>
           <section className="rd-detail" aria-label="Report details">
             {error && <p className="rd-alert" role="alert">{error}</p>}
             {notice && <p className="rd-notice" role="status">{notice}</p>}
             {form ? <ReportForm key={form === 'new' ? 'new' : selected?.recordId}
-              initial={form === 'edit' ? selected?.data : undefined} busy={busy} onSave={save}
+              initial={form === 'edit' ? selected?.data : undefined} busy={busy} writable={writable} onSave={save}
               onCancel={() => { resetPanel(); setForm(null) }} />
+              : queryStatus === 'loading' ? <p role="status">Loading your reports.</p>
+              : queryStatus === 'error' ? <p role="alert">Could not load your reports. Refresh the page to try again.</p>
               : selected ? (
                     <>
                       <div className="rd-detail-heading">
@@ -126,13 +132,13 @@ export function Workspace({ reports, onCreate, onUpdate }: Props) {
                       </div>
                       <div className="rd-detail-actions">
                         <label className="rd-status-select">Status
-                          <select aria-label="Change report status" value={selected.data.status} disabled={busy}
+                          <select aria-label="Change report status" value={selected.data.status} disabled={busy || !writable}
                             onChange={event => void changeStatus(event.target.value as ReportStatus)}>
                             {STATUSES.map(status => <option key={status}>{status}</option>)}
                           </select>
                         </label>
                         <div className="rd-actions">
-                          <button type="button" className="rd-secondary" disabled={busy} onClick={() => { resetPanel(); setForm('edit') }}>Edit report</button>
+                          <button type="button" className="rd-secondary" disabled={busy || !writable} onClick={() => { resetPanel(); setSelectedId(selected.recordId); setForm('edit') }}>Edit report</button>
                         </div>
                       </div>
                       <div className="rd-content">
@@ -149,12 +155,12 @@ export function Workspace({ reports, onCreate, onUpdate }: Props) {
                   ) : (
                     <div className="rd-empty"><h2>{reports.length ? 'No matching reports' : 'Start with one bug'}</h2>
                       <p>{reports.length ? 'Choose another status to see more reports.' : 'Add steps and outcomes so someone else can verify it.'}</p>
-                      {!reports.length && <button type="button" className="rd-primary" onClick={startNew}>New report</button>}
+                      {!reports.length && <button type="button" className="rd-primary" disabled={!writable} onClick={startNew}>New report</button>}
                     </div>
                   )}
           </section>
         </div>
-      </main>
+      </div>
     </div>
   )
 }

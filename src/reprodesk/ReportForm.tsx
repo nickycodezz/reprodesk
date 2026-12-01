@@ -6,11 +6,12 @@ import type { ReportFields } from './report'
 type Props = {
   initial?: ReportFields
   busy: boolean
+  writable: boolean
   onSave: (fields: ReportFields) => Promise<void>
   onCancel: () => void
 }
 
-export function ReportForm({ initial, busy, onSave, onCancel }: Props) {
+export function ReportForm({ initial, busy, writable, onSave, onCancel }: Props) {
   const [fields, setFields] = useState(initial ?? EMPTY_FIELDS)
   const [error, setError] = useState('')
 
@@ -20,7 +21,7 @@ export function ReportForm({ initial, busy, onSave, onCancel }: Props) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy) return
+    if (busy || !writable) return
     const report = buildReport(fields)
     if (Object.values(report).some(value => !value)) {
       setError('Complete each field before saving.')
@@ -68,9 +69,10 @@ export function ReportForm({ initial, busy, onSave, onCancel }: Props) {
         </div>
         {error && <p className="rd-alert" role="alert">{error}</p>}
         <div className="rd-actions">
-          <button className="rd-primary" type="submit">{busy ? 'Saving…' : 'Save report'}</button>
+          <button className="rd-primary" type="submit" disabled={!writable}>{busy ? 'Saving…' : 'Save report'}</button>
           <button className="rd-secondary" type="button" onClick={onCancel}>Cancel</button>
         </div>
+        {!writable && <p role="status">Connecting to DeepSpace. Your draft is still here.</p>}
       </fieldset>
     </form>
   )
