@@ -155,7 +155,6 @@ export function Workspace({ reports, queryStatus, writable = true, onCreate, onU
                   ) : (
                     <div className="rd-empty"><h2>{reports.length ? 'No matching reports' : 'Start with one bug'}</h2>
                       <p>{reports.length ? 'Choose another status to see more reports.' : 'Add steps and outcomes so someone else can verify it.'}</p>
-                      {!reports.length && <button type="button" className="rd-primary" disabled={!writable} onClick={startNew}>New report</button>}
                     </div>
                   )}
           </section>
